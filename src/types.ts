@@ -22,6 +22,7 @@ export interface SubcomponentRef {
     objectId: string;
     name: string;
     category: SubCategory;
+    typeName: string;
 }
 
 export interface SourceComponent {
@@ -69,7 +70,10 @@ export interface PlannedOperation {
     doNotIncludeSubcomponents?: boolean;
     componentName: string;
     typeName: string;
-    detail: string;
+    /** Table scope part or subcomponent; empty for non-table components. */
+    subcomponentType: string;
+    subcomponentName: string;
+    subcomponentId: string;
     sourceSolutionId: string;
     skipReason?: string;
 }
@@ -78,9 +82,6 @@ export interface PlanItem {
     key: string;
     componentName: string;
     typeName: string;
-    scopeText: string;
-    inTargetText: string;
-    inTargetStatus: 'new' | 'partial' | 'present';
     alsoInSolutionIds: string[];
     operations: PlannedOperation[];
 }

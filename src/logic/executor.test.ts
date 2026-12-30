@@ -10,7 +10,9 @@ function op(id: string, skipReason?: string): PlannedOperation {
         objectId: `${id}0000000-0000-0000-0000-000000000000`,
         componentName: id,
         typeName: 'System Form',
-        detail: '',
+        subcomponentType: '',
+        subcomponentName: '',
+        subcomponentId: '',
         sourceSolutionId: 'source',
         skipReason,
     };

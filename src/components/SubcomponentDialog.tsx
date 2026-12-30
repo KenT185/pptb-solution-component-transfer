@@ -57,6 +57,36 @@ export function SubcomponentDialog({ component, initialScope, onCancel, onApply 
         });
     };
 
+    const setMany = (subs: SubcomponentRef[], select: boolean) => {
+        setSelected((prev) => {
+            const next = new Map(prev);
+            for (const s of subs) {
+                if (select) next.set(s.key, s);
+                else next.delete(s.key);
+            }
+            return next;
+        });
+    };
+
+    // Known categories first; anything else gets its own section per component type.
+    const sections = useMemo(() => {
+        if (!groups) return [];
+        const known = CATEGORY_ORDER.filter((c) => c !== 'other').map((c) => ({
+            id: c,
+            title: CATEGORY_TITLES[c],
+            items: groups[c],
+            openByDefault: OPEN_BY_DEFAULT.includes(c),
+        }));
+        const otherByType = new Map<string, SubcomponentRef[]>();
+        for (const s of groups.other) {
+            otherByType.set(s.typeName, [...(otherByType.get(s.typeName) ?? []), s]);
+        }
+        const other = [...otherByType.entries()]
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([typeName, items]) => ({ id: `other:${typeName}`, title: typeName, items, openByDefault: false }));
+        return [...known, ...other];
+    }, [groups]);
+
     const q = filter.trim().toLowerCase();
     const isAll = mode === 'all';
 
@@ -88,14 +118,21 @@ export function SubcomponentDialog({ component, initialScope, onCancel, onApply 
                     {loadErrors.length > 0 && <div className="wa">⚠ Could not load: {loadErrors.join(', ')}</div>}
                     {groups && (
                         <div className={isAll ? 'disabled-block' : undefined}>
-                            {CATEGORY_ORDER.filter((c) => c !== 'other' || groups.other.length > 0).map((category) => {
-                                const items = groups[category];
+                            {sections.map((section) => {
+                                const items = section.items;
                                 const visible = items.filter((s) => !q || s.name.toLowerCase().includes(q));
                                 const selectedCount = items.filter((s) => selected.has(s.key)).length;
+                                const allVisibleSelected = visible.length > 0 && visible.every((s) => selected.has(s.key));
                                 return (
-                                    <details key={category} open={OPEN_BY_DEFAULT.includes(category) || selectedCount > 0 || (q !== '' && visible.length > 0)}>
+                                    <details key={section.id} open={section.openByDefault || selectedCount > 0 || (q !== '' && visible.length > 0)}>
                                         <summary>
-                                            {CATEGORY_TITLES[category]} ({selectedCount}/{items.length})
+                                            {section.title} ({selectedCount}/{items.length})
+                                            {visible.length > 0 && (
+                                                <label className="select-all">
+                                                    <input type="checkbox" checked={allVisibleSelected} onChange={() => setMany(visible, !allVisibleSelected)} />
+                                                    Select all
+                                                </label>
+                                            )}
                                         </summary>
                                         <div className="sub-list">
                                             {visible.length === 0 && <span className="mut">-</span>}

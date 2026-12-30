@@ -5,6 +5,7 @@ import { defaultTableScope, isTable, makeSelection, rowKey } from '../logic/sele
 import type { ComponentSelection, Solution, SourceComponent } from '../types';
 import { FilterDropdown } from './FilterDropdown';
 import { OpenSolutionButton } from './OpenSolutionButton';
+import { SearchableSelect } from './SearchableSelect';
 
 type ManagedFilter = 'all' | 'unmanaged' | 'managed';
 type SortColumn = 'name' | 'type' | 'source' | 'managed';
@@ -103,7 +104,7 @@ export function MainView(props: Props) {
         for (const s of Object.values(selection)) {
             counts.set(s.component.typeName, (counts.get(s.component.typeName) ?? 0) + 1);
         }
-        return [...counts.entries()].map(([type, n]) => `${n} ${type.toLowerCase()}${n === 1 ? '' : 's'}`).join(', ');
+        return [...counts.entries()].map(([type, n]) => `${n} ${type.toLowerCase()}${n === 1 ? '' : 's'}`);
     }, [selection]);
 
     const toggleComponent = (c: SourceComponent) => {
@@ -142,7 +143,7 @@ export function MainView(props: Props) {
     const canPreview = selectedCount > 0 && !!target && !loadingComponents && !props.previewBusy;
 
     return (
-        <section>
+        <section className="main-view">
             <div className="f">
                 <div className="t">{props.title}</div>
                 <div className="b">
@@ -153,8 +154,10 @@ export function MainView(props: Props) {
                         <span className="mut">{props.lastLoaded ? `Last loaded: ${time(props.lastLoaded)}` : 'Solutions not loaded yet'}</span>
                     </div>
                     <div className="cols">
-                        <div className="p">
-                            <b>Source solutions</b> <span className="mut">(1..n)</span>
+                        <div className="p panel">
+                            <div>
+                                <b>Source solutions</b> <span className="mut">(1..n)</span>
+                            </div>
                             <div className="row" style={{ margin: '6px 0' }}>
                                 Type:
                                 {(['all', 'unmanaged', 'managed'] as const).map((f) => (
@@ -185,25 +188,27 @@ export function MainView(props: Props) {
                                 })}
                             </div>
                             <hr />
-                            <b>Target solution</b> <span className="mut">(exactly one, unmanaged only)</span>
+                            <div>
+                                <b>Target solution</b> <span className="mut">(unmanaged only)</span>
+                            </div>
                             <div className="target-row">
-                                <select className="in" value={targetId} onChange={(e) => props.onTargetChange(e.target.value)}>
-                                    <option value="">Select target solution…</option>
-                                    {targetOptions.map((s) => (
-                                        <option key={s.id} value={s.id}>
-                                            {s.friendlyName} ({s.version})
-                                        </option>
-                                    ))}
-                                </select>
+                                <SearchableSelect
+                                    value={targetId}
+                                    placeholder="🔍 Search target solution…"
+                                    onChange={props.onTargetChange}
+                                    options={targetOptions.map((s) => ({ value: s.id, label: `${s.friendlyName} (${s.version})` }))}
+                                />
                                 {target && <OpenSolutionButton onClick={() => props.onOpenSolution(target.id)} />}
                             </div>
                         </div>
-                        <div className="p">
-                            <b>Components</b>{' '}
+                        <div className="p panel">
+                            <div>
+                                <b>Components</b>{' '}
                             <span className="mut">
                                 - {selectedSourceIds.length} source{selectedSourceIds.length === 1 ? '' : 's'}, {allComponents.length} components
                                 {loadingComponents ? ' (loading…)' : ''}
                             </span>
+                            </div>
                             <div className="row" style={{ margin: '6px 0' }}>
                                 <input className="in" placeholder="🔍 Search name / schema name…" value={componentSearch} onChange={(e) => setComponentSearch(e.target.value)} />
                                 <FilterDropdown
@@ -279,13 +284,26 @@ export function MainView(props: Props) {
                             </div>
                         </div>
                     </div>
-                    <div className="row between">
-                        <span className="mut">
-                            {selectedCount} selected{selectionSummary ? ` (${selectionSummary})` : ''}
+                    <div className="row between bottom-row">
+                        <div className="selection-summary">
+                            <span className="mut">{selectedCount} selected</span>
+                            {selectionSummary.length > 0 && (
+                                <ul>
+                                    {selectionSummary.map((line) => (
+                                        <li key={line}>{line}</li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                        <span
+                            className="preview-wrap"
+                            title={loadingComponents ? 'Loading solution components, please wait…' : !target ? 'Select a target solution' : undefined}
+                        >
+                            <button className="btn pri" onClick={props.onPreview} disabled={!canPreview}>
+                                {(loadingComponents || props.previewBusy) && <span className="spinner" aria-hidden="true" />}
+                                {props.previewBusy ? 'Preparing preview…' : 'Preview transfer →'}
+                            </button>
                         </span>
-                        <button className="btn pri" onClick={props.onPreview} disabled={!canPreview} title={!target ? 'Select a target solution' : undefined}>
-                            {props.previewBusy ? 'Preparing preview…' : 'Preview transfer →'}
-                        </button>
                     </div>
                 </div>
             </div>

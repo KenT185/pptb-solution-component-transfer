@@ -1,3 +1,4 @@
+import { operationLabel } from '../logic/report';
 import type { ProgressState } from '../types';
 
 interface Props {
@@ -22,12 +23,7 @@ export function ProgressView({ progress, cancelRequested, onCancel }: Props) {
                         <span>
                             {progress.processed} / {progress.total} operations ({percent}%)
                         </span>
-                        {current && (
-                            <span className="mut">
-                                Current: {current.componentName}
-                                {current.detail ? ` - ${current.detail}` : ''}
-                            </span>
-                        )}
+                        {current && <span className="mut">Current: {operationLabel(current)}</span>}
                     </div>
                     <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={`${percent} percent`}>
                         <div style={{ width: `${percent}%` }} />

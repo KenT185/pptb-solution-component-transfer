@@ -79,6 +79,7 @@ function Tool() {
     const [results, setResults] = useState<OperationResult[]>([]);
     const [cancelled, setCancelled] = useState(false);
     const [finishedAt, setFinishedAt] = useState<Date | null>(null);
+    const [reportTargetId, setReportTargetId] = useState('');
     const [toast, setToast] = useState<ToastMessage | null>(null);
     const toastTimer = useRef<number | undefined>(undefined);
 
@@ -307,6 +308,14 @@ function Tool() {
             setResults(outcome.results);
             setCancelled(outcome.cancelled);
             setFinishedAt(done);
+            setReportTargetId(target.id);
+            // Clear the selection so the same transfer is not started again by accident.
+            setSelectedSourceIds([]);
+            selectedSourcesRef.current = [];
+            setTargetId('');
+            setSelection({});
+            setComponentsBySolution({});
+            setComponentErrors({});
             setScreen('report');
             const s = summarize(outcome.results);
             const outcomeLabel = outcomeText(outcome.results, outcome.cancelled);
@@ -333,10 +342,10 @@ function Tool() {
     };
 
     const handleCopyReport = () => {
-        const target = solutionById.get(targetId);
+        const target = solutionById.get(reportTargetId);
         const text = formatReport(results, {
             environment: connection ? `${connection.name} (${hostOf(connection.url)})` : '-',
-            target: target?.friendlyName ?? targetId,
+            target: target?.friendlyName ?? reportTargetId,
             finishedAt: finishedAt ?? new Date(),
             cancelled,
             solutionName,
@@ -350,7 +359,7 @@ function Tool() {
             });
     };
 
-    const handleNewTransfer = () => {
+    const handleCloseReport = () => {
         setSelection({});
         setPlan(null);
         setResults([]);
@@ -414,8 +423,8 @@ function Tool() {
                     finishedAt={finishedAt}
                     solutionName={solutionName}
                     onCopy={handleCopyReport}
-                    onOpenTarget={() => target && handleOpenSolution(target.id)}
-                    onNewTransfer={handleNewTransfer}
+                    onOpenTarget={() => reportTargetId && handleOpenSolution(reportTargetId)}
+                    onClose={handleCloseReport}
                 />
             )}
             {scopeDialog && (

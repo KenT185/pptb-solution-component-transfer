@@ -22,7 +22,7 @@ function component(solutionId: string, componentType: number, objectId: string, 
 }
 
 function column(id: string, name: string): SubcomponentRef {
-    return { key: `2:${id}`, componentType: 2, objectId: id, name, category: 'columns' };
+    return { key: `2:${id}`, componentType: 2, objectId: id, name, category: 'columns', typeName: 'Column' };
 }
 
 function table(solutionId: string, scope: TableScope): ComponentSelection {
@@ -78,7 +78,7 @@ describe('buildTransferPlan', () => {
         const plan = buildTransferPlan([table(SRC_A, { mode: 'selected', includeMetadata: true, subcomponents: [col1] })], [SRC_A], target);
 
         expect(plan.operations.every((o) => o.skipReason)).toBe(true);
-        expect(plan.groups[0].items[0]).toMatchObject({ inTargetStatus: 'present', inTargetText: 'Already present (all subcomponents) - skip' });
+        expect(plan.operations.map((o) => o.skipReason)).toEqual(['Already in target (all subcomponents)', 'Already in target (all subcomponents)']);
     });
 
     it('adds metadata to a shell-only table and skips subcomponents already in target', () => {
@@ -93,7 +93,7 @@ describe('buildTransferPlan', () => {
             ['subcomponent', 'Already in target'],
             ['subcomponent', null],
         ]);
-        expect(plan.groups[0].items[0].inTargetStatus).toBe('partial');
+        expect(plan.operations[2]).toMatchObject({ subcomponentType: 'Column', subcomponentName: 'new_two', subcomponentId: col2.objectId });
     });
 
     it('reports a table with nothing selected as skipped instead of calling the API', () => {

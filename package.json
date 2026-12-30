@@ -1,6 +1,6 @@
 {
     "name": "pptb-solution-component-transfer",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "displayName": "Solution Component Transfer",
     "description": "Add selected components from one or more source solutions to an unmanaged target solution in the same Dataverse environment.",
     "main": "index.html",

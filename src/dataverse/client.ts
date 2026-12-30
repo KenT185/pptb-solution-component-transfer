@@ -1,6 +1,7 @@
 import type { PlannedOperation, Solution, SourceComponent, SubCategory, SubcomponentRef, TargetState } from '../types';
 import {
     COMPONENT_TYPE_ATTRIBUTE,
+    COMPONENT_TYPE_DISPLAY_STRING,
     COMPONENT_TYPE_ENTITY,
     COMPONENT_TYPE_ENTITY_KEY,
     COMPONENT_TYPE_ENTITY_RELATIONSHIP,
@@ -229,10 +230,52 @@ export async function loadSolutionComponents(solutionId: string): Promise<Source
             objectId: r.objectId,
             name: d.schemaName || d.displayName,
             category: subCategoryForType(r.componentType),
+            typeName: d.typeName,
         });
     }
 
+    await resolveSubcomponentNames([...components.values()]);
     return [...components.values()];
+}
+
+/** The component summary has no names for table subcomponents, so they are resolved from table metadata. */
+async function resolveSubcomponentNames(components: SourceComponent[]): Promise<void> {
+    const unnamed = (s: SubcomponentRef) => s.name === s.objectId;
+    const tables = components.filter((c) => c.componentType === COMPONENT_TYPE_ENTITY && c.subcomponents.some(unnamed));
+    const names = new Map<string, string>();
+
+    for (let i = 0; i < tables.length; i += 4) {
+        await Promise.all(
+            tables.slice(i, i + 4).map(async (t) => {
+                try {
+                    const result = await loadTableSubcomponents(t.objectId);
+                    Object.values(result.groups)
+                        .flat()
+                        .forEach((s) => names.set(s.key, s.name));
+                } catch (error) {
+                    console.warn(`Could not resolve subcomponent names for table ${t.objectId}`, error);
+                }
+            }),
+        );
+    }
+
+    const displayStringIds = components.flatMap((c) => c.subcomponents.filter((s) => unnamed(s) && s.componentType === COMPONENT_TYPE_DISPLAY_STRING && !names.has(s.key)));
+    for (let i = 0; i < displayStringIds.length; i += 50) {
+        const chunk = displayStringIds.slice(i, i + 50);
+        try {
+            const rows = await queryAll(`displaystrings?$select=displaystringid,displaystringkey&$filter=${chunk.map((s) => `displaystringid eq ${guid(s.objectId)}`).join(' or ')}`);
+            rows.forEach((r) => names.set(componentKey(COMPONENT_TYPE_DISPLAY_STRING, str(r.displaystringid)), str(r.displaystringkey)));
+        } catch (error) {
+            console.warn('Could not resolve display string names', error);
+        }
+    }
+
+    for (const c of components) {
+        for (const s of c.subcomponents) {
+            const name = names.get(s.key);
+            if (name && unnamed(s)) s.name = name;
+        }
+    }
 }
 
 export async function loadTargetState(solutionId: string): Promise<TargetState> {
@@ -271,7 +314,7 @@ export async function loadTableSubcomponents(tableMetadataId: string): Promise<T
         if (!objectId) return;
         const key = componentKey(componentType, objectId);
         if (groups[category].some((s) => s.key === key)) return;
-        groups[category].push({ key, componentType, objectId, name: str(name) || objectId, category });
+        groups[category].push({ key, componentType, objectId, name: str(name) || objectId, category, typeName: componentTypeLabel(componentType) });
     };
 
     const safe = async (what: string, run: () => Promise<void>) => {
@@ -319,6 +362,7 @@ export async function loadTableSubcomponents(tableMetadataId: string): Promise<T
         }),
     ]);
 
+    groups.businessRules.forEach((s) => (s.typeName = 'Business Rule'));
     groups.columns.sort((a, b) => a.name.localeCompare(b.name));
     groups.relationships.sort((a, b) => a.name.localeCompare(b.name));
     groups.keys.sort((a, b) => a.name.localeCompare(b.name));

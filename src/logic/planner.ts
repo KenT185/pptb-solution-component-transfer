@@ -11,7 +11,6 @@ import {
     type TargetState,
     type TransferPlan,
 } from '../types';
-import { categorySingular, describeScopeLong } from './scope';
 
 interface MergedEntry {
     component: SourceComponent;
@@ -83,12 +82,10 @@ export function buildTransferPlan(selections: ComponentSelection[], sourceOrder:
         };
         const itemOps: PlannedOperation[] = [];
         const inTarget = target.get(c.key);
-        let scopeText = '-';
         let presentAllSubs = false;
 
         if (c.componentType === COMPONENT_TYPE_ENTITY) {
             const scope = entry.scope ?? { mode: 'all', includeMetadata: true, subcomponents: [] };
-            scopeText = describeScopeLong(scope);
             presentAllSubs = inTarget?.rootBehavior === RootBehavior.IncludeSubcomponents;
             const allSubsReason = 'Already in target (all subcomponents)';
 
@@ -100,7 +97,9 @@ export function buildTransferPlan(selections: ComponentSelection[], sourceOrder:
                     componentType: c.componentType,
                     objectId: c.objectId,
                     doNotIncludeSubcomponents: false,
-                    detail: 'All subcomponents',
+                    subcomponentType: 'All subcomponents',
+                    subcomponentName: '',
+                    subcomponentId: '',
                     skipReason: presentAllSubs ? allSubsReason : undefined,
                 });
             } else {
@@ -114,7 +113,9 @@ export function buildTransferPlan(selections: ComponentSelection[], sourceOrder:
                         componentType: c.componentType,
                         objectId: c.objectId,
                         doNotIncludeSubcomponents: true,
-                        detail: 'Table metadata',
+                        subcomponentType: 'Table metadata',
+                        subcomponentName: '',
+                        subcomponentId: '',
                         skipReason: presentAllSubs ? allSubsReason : metadataPresent ? 'Table metadata already in target' : undefined,
                     });
                 }
@@ -125,7 +126,9 @@ export function buildTransferPlan(selections: ComponentSelection[], sourceOrder:
                         kind: 'subcomponent',
                         componentType: sub.componentType,
                         objectId: sub.objectId,
-                        detail: `${capitalize(categorySingular(sub.category))} ${sub.name}`,
+                        subcomponentType: sub.typeName,
+                        subcomponentName: sub.name === sub.objectId ? '' : sub.name,
+                        subcomponentId: sub.objectId,
                         skipReason: presentAllSubs ? allSubsReason : target.has(sub.key) ? 'Already in target' : undefined,
                     });
                 }
@@ -137,7 +140,9 @@ export function buildTransferPlan(selections: ComponentSelection[], sourceOrder:
                         componentType: c.componentType,
                         objectId: c.objectId,
                         doNotIncludeSubcomponents: true,
-                        detail: 'Nothing selected',
+                        subcomponentType: 'Nothing selected',
+                        subcomponentName: '',
+                        subcomponentId: '',
                         skipReason: 'No table metadata or subcomponents selected',
                     });
                 }
@@ -149,29 +154,17 @@ export function buildTransferPlan(selections: ComponentSelection[], sourceOrder:
                 kind: 'component',
                 componentType: c.componentType,
                 objectId: c.objectId,
-                detail: '',
+                subcomponentType: '',
+                subcomponentName: '',
+                subcomponentId: '',
                 skipReason: inTarget ? 'Already in target' : undefined,
             });
-        }
-
-        const skippedCount = itemOps.filter((o) => o.skipReason).length;
-        let inTargetStatus: PlanItem['inTargetStatus'] = 'new';
-        let inTargetText = 'No';
-        if (skippedCount === itemOps.length) {
-            inTargetStatus = 'present';
-            inTargetText = presentAllSubs ? 'Already present (all subcomponents) - skip' : 'Already present - skip';
-        } else if (skippedCount > 0) {
-            inTargetStatus = 'partial';
-            inTargetText = `Partially present (${skippedCount} of ${itemOps.length} skipped)`;
         }
 
         const item: PlanItem = {
             key: c.key,
             componentName: c.displayName,
             typeName: c.typeName,
-            scopeText,
-            inTargetText,
-            inTargetStatus,
             alsoInSolutionIds: entry.solutionIds.slice(1),
             operations: itemOps,
         };
@@ -187,8 +180,4 @@ export function buildTransferPlan(selections: ComponentSelection[], sourceOrder:
 
     const orderedGroups = [...groups.values()].sort((a, b) => orderIndex(a.solutionId) - orderIndex(b.solutionId));
     return { groups: orderedGroups, operations };
-}
-
-function capitalize(text: string): string {
-    return text.charAt(0).toUpperCase() + text.slice(1);
 }

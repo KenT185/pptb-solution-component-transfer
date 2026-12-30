@@ -1,4 +1,4 @@
-import type { OperationResult, OperationStatus } from '../types';
+import type { OperationResult, OperationStatus, PlannedOperation } from '../types';
 
 export const STATUS_LABELS: Record<OperationStatus, string> = {
     added: 'Added',
@@ -7,9 +7,9 @@ export const STATUS_LABELS: Record<OperationStatus, string> = {
     notProcessed: 'Not processed',
 };
 
-export function operationLabel(result: OperationResult): string {
-    const { componentName, detail } = result.operation;
-    return detail ? `${componentName} - ${detail}` : componentName;
+export function operationLabel(operation: PlannedOperation): string {
+    const sub = [operation.subcomponentType, operation.subcomponentName].filter(Boolean).join(' ');
+    return sub ? `${operation.componentName} - ${sub}` : operation.componentName;
 }
 
 export function summarize(results: OperationResult[]) {
@@ -38,9 +38,18 @@ export function formatReport(
         `Outcome: ${outcomeText(results, context.cancelled)}`,
         `Added: ${s.added}, Skipped: ${s.skipped}, Failed: ${s.failed}, Not processed: ${s.notProcessed}`,
         '',
-        ['Status', 'Component', 'Type', 'Source', 'Details'].join('\t'),
+        ['Status', 'Component type', 'Component name', 'Subcomponent type', 'Subcomponent name', 'Subcomponent ID', 'Source', 'Details'].join('\t'),
         ...results.map((r) =>
-            [STATUS_LABELS[r.status], operationLabel(r), r.operation.typeName, context.solutionName(r.operation.sourceSolutionId), r.message ?? ''].join('\t'),
+            [
+                STATUS_LABELS[r.status],
+                r.operation.typeName,
+                r.operation.componentName,
+                r.operation.subcomponentType,
+                r.operation.subcomponentName,
+                r.operation.subcomponentId,
+                context.solutionName(r.operation.sourceSolutionId),
+                r.message ?? '',
+            ].join('\t'),
         ),
     ];
     return lines.join('\n');
