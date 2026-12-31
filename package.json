@@ -6,6 +6,8 @@
     "main": "index.html",
     "icon": "icons/tool.svg",
     "license": "MIT",
+    "author": "Kamil Kowalczyk",
+    "homepage": "https://github.com/KenT185/pptb-solution-component-transfer#readme",
     "contributors": [
         {
             "name": "Kamil Kowalczyk",
