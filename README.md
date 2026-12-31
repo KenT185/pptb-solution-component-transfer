@@ -104,9 +104,7 @@ Table scope mapping (see `rootcomponentbehavior` on [solutioncomponent](https://
 - **No dependency analysis.** Required components are not added (`AddRequiredComponents = false`). Check missing dependencies in Power Apps before exporting the target solution.
 - **No automatic undo** (see *Reverting changes*).
 - A table without metadata and without any selected subcomponent cannot be added on its own; such a selection is reported as skipped.
-- Whether a component type can be added to a solution is decided by Dataverse. Unsupported cases are reported as failed with the Dataverse error message.
 - Changes made by other users after the preview was prepared are not detected.
-- Display names come from the component summary and may fall back to the component ID for some component types.
 - Requires a security role that allows customizing solutions (for example System Customizer or System Administrator).
 
 ## AI Assistance
