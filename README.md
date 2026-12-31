@@ -49,27 +49,33 @@ Note from Microsoft: once a table is added with **All subcomponents** ("Include 
 
 ### Select solutions and components
 
-Choose one or more source solutions and one unmanaged target, then select components and set the scope for each table.
+Choose one or more source solutions and one unmanaged target, then select the components to transfer.
 
 ![Main view with source solutions, target solution, and selected components](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-1-main-view.png)
+
+### Choose the table scope
+
+By default, only the subcomponents currently included in the source solution are selected. However, you can freely add or remove subcomponents - including selecting ones that are not part of the source solution.
+
+![Table scope dialog with options for table metadata, columns, and relationships](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-2-scope-view.png)
 
 ### Preview the transfer
 
 Review the components grouped by source solution and see which items are already in the target before starting.
 
-![Transfer preview showing components grouped by source solution](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-2-preview-view.png)
+![Transfer preview showing components grouped by source solution](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-3-preview-view.png)
 
 ### Track progress
 
 Follow the transfer as it runs or cancel the remaining requests without undoing completed additions.
 
-![Transfer progress bar, operation counts, and Cancel operation button](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-3-transferring-view.png)
+![Transfer progress bar, operation counts, and Cancel operation button](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-4-transferring-view.png)
 
 ### Review the results
 
 Check the outcome of each operation, copy the report to the clipboard, or open the target solution in Power Apps.
 
-![Transfer report showing which items were added or skipped](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-4-summary-view.png)
+![Transfer report showing which items were added or skipped](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-5-summary-view.png)
 
 ## How it works
 
