@@ -1,5 +1,7 @@
 # Solution Component Transfer
 
+[![CI](https://github.com/KenT185/pptb-solution-component-transfer/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/KenT185/pptb-solution-component-transfer/actions/workflows/ci.yml)
+
 A [Power Platform ToolBox](https://www.powerplatformtoolbox.com/) tool that adds selected components from one or more **source** solutions to a single **unmanaged target** solution in the same Dataverse environment.
 
 Components are **copied by reference** (added to the target solution). Nothing is removed from the source solutions and no component is created, changed or deleted in the environment.
