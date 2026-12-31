@@ -153,7 +153,7 @@ export function MainView(props: Props) {
                         </button>
                         <span className="mut">{props.lastLoaded ? `Last loaded: ${time(props.lastLoaded)}` : 'Solutions not loaded yet'}</span>
                     </div>
-                    <div className="cols">
+                    <div className="cols main-cols">
                         <div className="p panel">
                             <div>
                                 <b>Source solutions</b> <span className="mut">(1..n)</span>
@@ -187,7 +187,8 @@ export function MainView(props: Props) {
                                     );
                                 })}
                             </div>
-                            <hr />
+                        </div>
+                        <div className="p panel">
                             <div>
                                 <b>Target solution</b> <span className="mut">(unmanaged only)</span>
                             </div>
@@ -201,7 +202,7 @@ export function MainView(props: Props) {
                                 {target && <OpenSolutionButton onClick={() => props.onOpenSolution(target.id)} />}
                             </div>
                         </div>
-                        <div className="p panel">
+                        <div className="p panel components-panel">
                             <div>
                                 <b>Components</b>{' '}
                             <span className="mut">

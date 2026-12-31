@@ -510,6 +510,10 @@ input[type='checkbox'] {
     grid-template-rows: minmax(0, 1fr);
 }
 
+.main-view .main-cols {
+    grid-template-columns: minmax(200px, 23fr) minmax(200px, 23fr) minmax(0, 54fr);
+}
+
 .main-view .panel {
     display: flex;
     flex-direction: column;
@@ -653,5 +657,25 @@ input[type='checkbox'] {
     }
     .main-view .cols {
         grid-template-rows: auto;
+    }
+}
+
+@media (max-width: 1000px) {
+    .main-view .main-cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    .main-view .components-panel {
+        grid-column: 1 / -1;
+    }
+    .main-view .main-cols .solution-list {
+        max-height: 240px;
+    }
+}
+
+@media (max-width: 720px) {
+    .main-view .main-cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto;
     }
 }
