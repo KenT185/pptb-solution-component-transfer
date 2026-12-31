@@ -45,6 +45,32 @@ Note from Microsoft: once a table is added with **All subcomponents** ("Include 
 5. Click **Preview transfer**, review the operations and click **Start transfer**.
 6. Review the report. Use **Copy report** or **Open target solution** to check the result.
 
+## Screenshots
+
+### Select solutions and components
+
+Choose one or more source solutions and one unmanaged target, then select components and set the scope for each table.
+
+![Main view with source solutions, target solution, and selected components](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-1-main-view.png)
+
+### Preview the transfer
+
+Review the components grouped by source solution and see which items are already in the target before starting.
+
+![Transfer preview showing components grouped by source solution](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-2-preview-view.png)
+
+### Track progress
+
+Follow the transfer as it runs or cancel the remaining requests without undoing completed additions.
+
+![Transfer progress bar, operation counts, and Cancel operation button](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-3-transferring-view.png)
+
+### Review the results
+
+Check the outcome of each operation, copy the report to the clipboard, or open the target solution in Power Apps.
+
+![Transfer report showing which items were added or skipped](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-4-summary-view.png)
+
 ## How it works
 
 Only documented Dataverse APIs are used:
