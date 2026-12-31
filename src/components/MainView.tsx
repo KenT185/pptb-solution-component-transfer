@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { SYSTEM_SOLUTIONS_NOT_ALLOWED_AS_TARGET } from '../dataverse/client';
 import { describeScopeShort } from '../logic/scope';
+import { countLabel } from '../logic/plural';
 import { defaultTableScope, isTable, makeSelection, rowKey } from '../logic/selection';
 import type { ComponentSelection, Solution, SourceComponent } from '../types';
 import { FilterDropdown } from './FilterDropdown';
@@ -104,7 +105,7 @@ export function MainView(props: Props) {
         for (const s of Object.values(selection)) {
             counts.set(s.component.typeName, (counts.get(s.component.typeName) ?? 0) + 1);
         }
-        return [...counts.entries()].map(([type, n]) => `${n} ${type.toLowerCase()}${n === 1 ? '' : 's'}`);
+        return [...counts.entries()].map(([type, n]) => countLabel(n, type.toLowerCase()));
     }, [selection]);
 
     const toggleComponent = (c: SourceComponent) => {
