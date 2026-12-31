@@ -1,6 +1,8 @@
 # Solution Component Transfer
 
 [![CI](https://github.com/KenT185/pptb-solution-component-transfer/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/KenT185/pptb-solution-component-transfer/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/pptb-solution-component-transfer)](https://www.npmjs.com/package/pptb-solution-component-transfer)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/KenT185/pptb-solution-component-transfer/blob/main/LICENSE)
 
 A [Power Platform ToolBox](https://www.powerplatformtoolbox.com/) tool that adds selected components from one or more **source** solutions to a single **unmanaged target** solution in the same Dataverse environment.
 
