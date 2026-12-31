@@ -77,7 +77,7 @@ Check the outcome of each operation, copy the report to the clipboard, or open t
 
 ![Transfer report showing which items were added or skipped](https://raw.githubusercontent.com/KenT185/pptb-solution-component-transfer/main/docs/screenshots/pptb-5-summary-view.png)
 
-## How it works
+## APIs used
 
 Only documented Dataverse APIs are used:
 
